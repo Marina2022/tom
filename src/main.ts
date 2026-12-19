@@ -15,6 +15,7 @@ async function bootstrap() {
   // );
   // app.useGlobalFilters(new AllExceptionsFilter());
 
-  await app.listen(process.env.PORT ?? 3000);
+  const host = '0.0.0.0'
+  await app.listen(process.env.PORT ?? 3000, host);
 }
 bootstrap();
