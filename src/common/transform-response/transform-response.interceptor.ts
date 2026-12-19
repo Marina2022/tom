@@ -7,7 +7,8 @@ export class TransformResponseInterceptor implements NestInterceptor {
     return next.handle().pipe(
       map((data) => {
         return {
-          data
+          data,
+          message: "hello"
         };
       }),
     );

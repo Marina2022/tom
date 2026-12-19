@@ -22,14 +22,15 @@ jobs:
         run: pnpm build
 
       - name: Copy files to VPS
-        uses: appleboy/scp-action@v1
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          source: "dist,package.json,pnpm-lock.yaml"
-          target: "/var/www/emoji-generator"
-          rm: false
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} "mkdir -p /var/www/emoji-generator"
+          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no -r dist package.json pnpm-lock.yaml ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/emoji-generator/
+      
 
       - name: Install prod dependencies & restart PM2
         uses: appleboy/ssh-action@v1
